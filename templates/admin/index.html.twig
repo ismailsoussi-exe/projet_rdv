@@ -1,22 +1,32 @@
-{# Page d'arrivée après connexion. Sera remplacée par la maquette Gestion – Planning. #}
-{% extends 'gestion/base.html.twig' %}
+{# Page d'arrivée après connexion (le planning gestionnaire viendra ici).
+   Même gabarit et même charte que la page d'accueil. #}
+{% extends 'base.html.twig' %}
 
-{% block title %}Planning – gestionnaire{% endblock %}
+{% block title %}Espace gestionnaire{% endblock %}
 
-{% block nav %}
-<nav class="app-nav">
-    <div class="app-nav-inner">
-        <a href="{{ path('app_admin') }}" class="actif">Planning</a>
-        {# Créneaux, Professeurs et Exports Excel : ajoutés quand leurs pages existeront. #}
-        <a href="{{ path('app_home') }}">Voir le côté étudiant</a>
-        <a href="{{ path('app_logout') }}" class="a-droite">Déconnexion</a>
-    </div>
-</nav>
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/gestion.css') }}">
 {% endblock %}
 
 {% block body %}
-<main class="app-main">
-    <h1>Planning des oraux</h1>
-    <div class="encadre">Vous êtes connecté. Le planning des oraux sera affiché ici.</div>
-</main>
+<section class="espace-gestion">
+    <div class="container">
+        <div class="admin-entete">
+            <span class="eyebrow">Espace gestionnaire · {{ app.user.userIdentifier }}</span>
+            <h1>Planning des oraux</h1>
+            <p class="muted">Gérez les créneaux, les enseignants et les réservations.</p>
+        </div>
+
+        <nav class="admin-onglets" aria-label="Espace gestionnaire">
+            <a href="{{ path('app_admin') }}" class="actif">Planning</a>
+            {# Créneaux, Professeurs et Exports Excel : ajoutés quand leurs pages existeront. #}
+            <a href="{{ path('app_home') }}">Voir le côté étudiant</a>
+            <a href="{{ path('app_logout') }}" class="deconnexion">Déconnexion</a>
+        </nav>
+
+        <div class="admin-carte">
+            <p>Vous êtes connecté. Le planning des oraux sera affiché ici.</p>
+        </div>
+    </div>
+</section>
 {% endblock %}
