@@ -1,0 +1,12 @@
+<p>Bonjour {{ creneau.etudiantPrenom }},</p>
+
+<p>Votre rendez-vous pour l'oral {{ langueNom == 'Anglais' ? "d'anglais" : 'de ' ~ langueNom|lower }} ({{ creneau.semestre }}) est bien enregistré :</p>
+
+<p style="padding-left: 12px">
+    <strong>{{ dateLibelle|capitalize }}</strong><br>
+    de {{ creneau.debut|date('H:i') }} à {{ creneau.fin|date('H:i') }}
+</p>
+
+<p>Merci d'arriver 5 minutes avant l'heure. Pour toute modification, contactez le secrétariat.</p>
+
+<p>L'équipe des oraux de langues</p>

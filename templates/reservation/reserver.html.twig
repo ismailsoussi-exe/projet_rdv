@@ -1,0 +1,63 @@
+{# Étudiant – Réservation (maquette « Étudiant – Réservation »), avec la charte de la page d'accueil #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Réserver ce créneau{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/etudiant.css') }}">
+{% endblock %}
+
+{% block body %}
+<section class="planning">
+    <div class="reservation">
+        <a href="{{ path('app_reserver', {semaine: creneau.debut|date('Y-m-d')}) }}" class="retour">‹ Retour au planning</a>
+        <h1>Réserver ce créneau</h1>
+
+        <div class="recap">
+            <div><span>Langue</span><strong>{{ langueNom }}</strong></div>
+            <div><span>Semestre</span><strong>{{ creneau.semestre }}</strong></div>
+            <div><span>Date</span><strong>{{ dateLibelle|capitalize }}</strong></div>
+            <div><span>Heure</span><strong>{{ creneau.debut|date('H:i') }} – {{ creneau.fin|date('H:i') }} (30 min)</strong></div>
+        </div>
+
+        {% if dejaReserve %}
+            <div class="message message-erreur" role="alert">
+                Vous avez déjà réservé un créneau {{ langueNom == 'Anglais' ? "d'anglais" : 'de ' ~ langueNom|lower }} pour le {{ creneau.semestre }} ({{ dejaReserveLibelle }}). Vous ne pouvez en prendre qu'un par semestre.
+            </div>
+        {% endif %}
+
+        {{ form_start(form, {attr: {class: 'formulaire', novalidate: 'novalidate'}}) }}
+            <div class="formulaire-ligne">
+                <div class="champ">
+                    {{ form_label(form.nom) }}
+                    {{ form_widget(form.nom) }}
+                    {{ form_errors(form.nom) }}
+                </div>
+                <div class="champ">
+                    {{ form_label(form.prenom) }}
+                    {{ form_widget(form.prenom) }}
+                    {{ form_errors(form.prenom) }}
+                </div>
+            </div>
+            <div class="champ">
+                {{ form_label(form.filiere) }}
+                {{ form_widget(form.filiere) }}
+                {{ form_errors(form.filiere) }}
+            </div>
+            <div class="champ">
+                {{ form_label(form.email) }}
+                {{ form_widget(form.email) }}
+                {{ form_help(form.email) }}
+                {{ form_errors(form.email) }}
+            </div>
+
+            <p class="avertissement">La réservation est <strong>définitive</strong> : en cas d'empêchement, contactez le secrétariat.</p>
+
+            <div class="formulaire-actions">
+                <button type="submit" class="btn btn-primary">Confirmer la réservation <span aria-hidden="true">→</span></button>
+                <a href="{{ path('app_reserver', {semaine: creneau.debut|date('Y-m-d')}) }}" class="btn btn-ghost">Annuler</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+</section>
+{% endblock %}

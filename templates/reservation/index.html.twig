@@ -1,0 +1,123 @@
+{# Étudiant – Choisir un créneau : planning de la semaine (lundi → samedi) + sélecteur de semaine,
+   avec la charte de la page d'accueil #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Choisir un créneau{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/etudiant.css') }}">
+{% endblock %}
+
+{% block body %}
+<section class="planning">
+    <div class="container">
+        <div class="planning-entete">
+            <span class="eyebrow">{{ langueNom }}</span>
+            <h1>Choisir un créneau</h1>
+            <p class="lead">Chaque oral dure 30 minutes. Choisissez une semaine, puis cliquez sur un créneau libre pour le réserver.</p>
+        </div>
+
+        <div class="planning-info">
+            <strong>À savoir :</strong> vous pouvez réserver <strong>1 créneau d'anglais</strong> et <strong>1 créneau de LV2</strong> (espagnol ou allemand) par semestre. Vos réservations du S1 ne bloquent pas celles du S2.
+        </div>
+
+        <nav class="onglets planning-langues" aria-label="Langue">
+            <a href="{{ path('app_reserver') }}" class="{{ langue == 'en' ? 'actif' }}">Anglais</a>
+            {# Espagnol (LV2) et Allemand (LV2) : ajoutés quand leurs réservations seront ouvertes. #}
+        </nav>
+
+        {% if not ouverte %}
+            <div class="planning-vide">
+                <h2>Réservations {{ langueNom|lower }} bientôt disponibles</h2>
+                <p class="muted">Pour l'instant, seuls les oraux d'anglais sont ouverts à la réservation.</p>
+                <a href="{{ path('app_reserver') }}" class="btn btn-primary">Voir les créneaux d'anglais <span aria-hidden="true">→</span></a>
+            </div>
+        {% else %}
+            {% if prochainLibre is null %}
+                <div class="planning-attente">
+                    <strong>Aucun créneau n'est encore ouvert.</strong>
+                    Le secrétariat ajoute les créneaux au fur et à mesure : revenez bientôt.
+                </div>
+            {% endif %}
+
+            {# ---------- Barre de semaine ---------- #}
+            <div class="barre-semaine">
+                <a href="{{ path('app_reserver', {semaine: semainePrecedente}) }}" class="fleche" aria-label="Semaine précédente">‹</a>
+
+                <details class="choix-semaine" {{ selecteurOuvert ? 'open' }}>
+                    <summary>
+                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                        <strong>{{ libelleSemaine }}</strong>
+                        <span class="chevron" aria-hidden="true">▾</span>
+                    </summary>
+
+                    <div class="selecteur">
+                        <div class="selecteur-tete">
+                            <a href="{{ path('app_reserver', {semaine: lundi, mois: moisPrecedent}) }}" aria-label="Mois précédent">‹</a>
+                            <strong>{{ moisLibelle }}</strong>
+                            <a href="{{ path('app_reserver', {semaine: lundi, mois: moisSuivant}) }}" aria-label="Mois suivant">›</a>
+                        </div>
+                        <div class="selecteur-jours" aria-hidden="true">
+                            {% for j in ['L', 'M', 'M', 'J', 'V', 'S', 'D'] %}<span>{{ j }}</span>{% endfor %}
+                        </div>
+                        {% for s in calendrier %}
+                            <a href="{{ path('app_reserver', {semaine: s.lundi}) }}"
+                               class="selecteur-semaine{{ s.choisie ? ' est-choisie' }}{{ s.passee ? ' est-passee' }}"
+                               aria-label="{{ s.libelle }}{{ s.libres > 0 ? ' : ' ~ s.libres ~ ' créneau(x) libre(s)' }}"
+                               {{ s.choisie ? 'aria-current="true"' }}>
+                                {% for d in s.jours %}
+                                    <span class="{{ not d.dansLeMois ? 'hors-mois' }}{{ d.aujourdhui ? ' est-aujourdhui' }}{{ d.libres > 0 ? ' a-libres' }}">{{ d.numero }}</span>
+                                {% endfor %}
+                            </a>
+                        {% endfor %}
+                        <p class="selecteur-aide"><span class="point" aria-hidden="true"></span>Jour avec des créneaux libres</p>
+                    </div>
+                </details>
+
+                <a href="{{ path('app_reserver', {semaine: semaineSuivante}) }}" class="fleche" aria-label="Semaine suivante">›</a>
+
+                <div class="barre-raccourcis">
+                    {% if not estCetteSemaine %}
+                        <a href="{{ path('app_reserver', {semaine: cetteSemaine}) }}" class="raccourci">Cette semaine</a>
+                    {% endif %}
+                    {% if prochainLibreSemaine and prochainLibreSemaine != lundi %}
+                        <a href="{{ path('app_reserver', {semaine: prochainLibreSemaine}) }}" class="raccourci raccourci-libre">Prochain créneau libre →</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="legende">
+                <span><span class="pastille pastille-libre" aria-hidden="true"></span>Disponible</span>
+                <span><span class="pastille pastille-pris" aria-hidden="true"></span>Déjà pris</span>
+                <span class="legende-compte">{{ libreCetteSemaine }} créneau{{ libreCetteSemaine > 1 ? 'x' }} libre{{ libreCetteSemaine > 1 ? 's' }} cette semaine</span>
+            </div>
+
+            {# ---------- Planning de la semaine ---------- #}
+            <div class="jours">
+                {% for jour in jours %}
+                    <section class="jour{{ jour.aujourdhui ? ' est-aujourdhui' }}">
+                        <h2>{{ jour.nom }} <span>{{ jour.date }}</span></h2>
+                        <div class="jour-creneaux">
+                            {% for creneau in jour.creneaux %}
+                                {% if creneau.reservable %}
+                                    <a href="{{ path('app_reserver_creneau', {id: creneau.id}) }}" class="creneau creneau-libre">
+                                        <strong>{{ creneau.debut|date('H:i') }} – {{ creneau.fin|date('H:i') }}</strong>
+                                        <span>Réserver <span aria-hidden="true">→</span></span>
+                                    </a>
+                                {% else %}
+                                    <div class="creneau creneau-pris">
+                                        <strong>{{ creneau.debut|date('H:i') }} – {{ creneau.fin|date('H:i') }}</strong>
+                                        <span>{{ creneau.reserve ? 'Déjà pris' : 'Passé' }}</span>
+                                    </div>
+                                {% endif %}
+                            {% else %}
+                                <p class="jour-vide">Aucun créneau</p>
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

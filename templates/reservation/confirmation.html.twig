@@ -1,0 +1,35 @@
+{# Étudiant – Confirmation (maquette « Étudiant – Confirmation »), avec la charte de la page d'accueil #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Réservation confirmée{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/etudiant.css') }}">
+{% endblock %}
+
+{% block body %}
+<section class="planning">
+    <div class="reservation">
+        <div class="confirme">
+            <span class="confirme-icone" aria-hidden="true">✓</span>
+            <div>
+                <h1>Réservation confirmée</h1>
+                <p>Un mail de confirmation a été envoyé à <strong>{{ creneau.etudiantEmail }}</strong>.</p>
+            </div>
+        </div>
+
+        <div class="recap">
+            <div><span>Langue</span><strong>{{ langueNom }} – {{ creneau.semestre }}</strong></div>
+            <div><span>Date</span><strong>{{ dateLibelle|capitalize }}</strong></div>
+            <div><span>Heure</span><strong>{{ creneau.debut|date('H:i') }} – {{ creneau.fin|date('H:i') }}</strong></div>
+            <div><span>Étudiant</span><strong>{{ creneau.etudiantNomComplet }} ({{ creneau.etudiantFiliere }})</strong></div>
+        </div>
+
+        <p class="avertissement">Merci d'arriver 5 minutes avant l'heure. Pour toute modification, contactez le secrétariat.</p>
+
+        <div class="formulaire-actions">
+            <a href="{{ path('app_home') }}" class="btn btn-primary">Retour à l'accueil</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

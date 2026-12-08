@@ -1,0 +1,506 @@
+/* =========================================================
+   Oraux de langues — côté étudiant (planning de la semaine,
+   réservation, confirmation). Même charte que la page
+   d'accueil : s'appuie sur les variables et les boutons
+   définis dans app.css.
+   ========================================================= */
+
+:root {
+    --libre: #1f6b38;
+    --libre-fond: #e9f5ec;
+    --libre-bord: #b7dcc1;
+}
+
+main:has(> .planning) { display: flex; flex-direction: column; }
+main:has(> .planning) > .planning { flex: 1; }
+
+.planning {
+    padding: 56px 0 72px;
+    background:
+        radial-gradient(circle at 85% 10%, rgba(181, 18, 27, .06), transparent 40%),
+        radial-gradient(circle at 10% 90%, rgba(11, 45, 91, .06), transparent 40%),
+        var(--paper-2);
+}
+
+/* ---------- En-tête ---------- */
+.planning-entete { margin-bottom: 24px; }
+
+.planning-entete h1 { font-size: clamp(32px, 4.4vw, 48px); margin: 0 0 8px; }
+
+.planning-entete .lead { margin: 0; max-width: none; }
+
+.planning-info,
+.planning-attente {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+}
+
+.planning-info strong,
+.planning-attente strong { color: var(--ink); }
+
+.planning-attente { border-left: 5px solid var(--gold); }
+
+/* ---------- Onglets ---------- */
+.onglets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    width: fit-content;
+    max-width: 100%;
+}
+
+.onglets a {
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 15px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    color: var(--ink-soft);
+    transition: background .2s, color .2s;
+}
+
+.onglets a:hover { background: var(--paper-2); color: var(--ink); }
+
+.onglets a.actif { background: var(--ink); color: var(--paper); }
+
+.planning-langues { margin-bottom: 24px; }
+
+/* ---------- Barre de semaine ---------- */
+.barre-semaine {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 5;
+}
+
+.fleche {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    text-decoration: none;
+    font-size: 24px;
+    line-height: 1;
+    color: var(--ink);
+    transition: background .2s, border-color .2s;
+}
+
+.fleche:hover { background: var(--paper-2); border-color: var(--ink); }
+
+/* Bouton « semaine » qui ouvre le sélecteur */
+.choix-semaine { position: relative; flex: 1 1 320px; min-width: 0; }
+
+.choix-semaine summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 0 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    color: var(--ink);
+    transition: background .2s;
+}
+
+.choix-semaine summary::-webkit-details-marker { display: none; }
+
+.choix-semaine summary:hover,
+.choix-semaine[open] summary { background: var(--paper-2); }
+
+.choix-semaine summary strong { font-family: var(--font-display); font-size: 20px; text-align: center; }
+
+.choix-semaine .chevron { font-size: 13px; color: var(--muted); transition: transform .2s; }
+
+.choix-semaine[open] .chevron { transform: rotate(180deg); }
+
+/* Sélecteur : le mois en semaines */
+.selecteur {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(340px, 92vw);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+}
+
+.selecteur-tete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.selecteur-tete strong { font-family: var(--font-display); font-size: 19px; }
+
+.selecteur-tete a {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    text-decoration: none;
+    font-size: 20px;
+    color: var(--ink);
+}
+
+.selecteur-tete a:hover { background: var(--paper-2); }
+
+.selecteur-jours,
+.selecteur-semaine {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+}
+
+.selecteur-jours span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 4px 0;
+}
+
+.selecteur-semaine {
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--ink-soft);
+    margin-top: 2px;
+    transition: background .15s;
+}
+
+.selecteur-semaine:hover { background: var(--paper-2); color: var(--ink); }
+
+.selecteur-semaine span {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 38px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.selecteur-semaine .hors-mois { color: #b3bccb; }
+
+.selecteur-semaine .est-aujourdhui { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+.selecteur-semaine .a-libres::after,
+.selecteur-aide .point {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--libre);
+}
+
+.selecteur-semaine .a-libres::after { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); }
+
+.selecteur-semaine.est-passee { opacity: .55; }
+
+.selecteur-semaine.est-choisie,
+.selecteur-semaine.est-choisie:hover { background: var(--ink); color: var(--paper); opacity: 1; }
+
+.selecteur-semaine.est-choisie .hors-mois { color: rgba(255, 255, 255, .55); }
+
+.selecteur-semaine.est-choisie .a-libres::after { background: var(--paper); }
+
+.selecteur-aide {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.selecteur-aide .point { display: inline-block; }
+
+.barre-raccourcis { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.raccourci {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    transition: background .2s, color .2s;
+}
+
+.raccourci:hover { background: var(--paper-2); color: var(--ink); }
+
+.raccourci-libre { background: var(--libre-fond); border-color: var(--libre-bord); color: var(--libre); }
+
+.raccourci-libre:hover { background: var(--libre-fond); color: var(--libre); border-color: var(--libre); }
+
+/* ---------- Légende ---------- */
+.legende {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 16px;
+}
+
+.legende > span { display: flex; align-items: center; gap: 8px; }
+
+.legende-compte { margin-left: auto; font-weight: 600; color: var(--ink-soft); }
+
+.pastille { width: 14px; height: 14px; border-radius: 4px; border: 1px solid; }
+
+.pastille-libre { background: var(--libre-fond); border-color: var(--libre); }
+
+.pastille-pris { background: var(--paper-2); border-color: var(--line); }
+
+/* ---------- Planning : lundi → samedi ---------- */
+.jours {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.jour {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.jour.est-aujourdhui { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+
+.jour h2 {
+    margin: 0;
+    padding: 12px 14px;
+    font-size: 18px;
+    background: var(--paper-2);
+    border-bottom: 1px solid var(--line);
+}
+
+.jour.est-aujourdhui h2 { background: var(--ink); color: var(--paper); }
+
+.jour h2 span { font-family: var(--font-body); font-weight: 400; font-size: 14px; color: var(--muted); }
+
+.jour.est-aujourdhui h2 span { color: rgba(255, 255, 255, .75); }
+
+.jour-creneaux { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+.jour-vide { margin: 6px 4px; font-size: 14px; color: var(--muted); }
+
+/* ---------- Créneaux ---------- */
+.creneau {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid;
+    font-size: 13px;
+    line-height: 1.4;
+    text-decoration: none;
+}
+
+.creneau strong { font-size: 15px; }
+
+.creneau-libre {
+    background: var(--libre-fond);
+    border-color: var(--libre-bord);
+    color: var(--libre);
+    transition: transform .15s, box-shadow .2s, border-color .2s;
+}
+
+.creneau-libre:hover {
+    transform: translateY(-2px);
+    border-color: var(--libre);
+    box-shadow: 0 10px 22px -14px rgba(31, 107, 56, .6);
+}
+
+.creneau-pris { background: var(--paper-2); border-color: var(--line); color: var(--muted); }
+
+.creneau-pris strong { color: var(--ink-soft); }
+
+/* ---------- Langue pas encore ouverte ---------- */
+.planning-vide {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 36px 28px;
+    text-align: center;
+}
+
+.planning-vide h2 { font-size: 26px; }
+
+.planning-vide p { margin: 0 0 22px; }
+
+/* ---------- Réservation / confirmation ---------- */
+.reservation {
+    width: min(660px, 100% - 32px);
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.reservation h1 { font-size: clamp(30px, 4vw, 40px); margin: 0; }
+
+.retour { text-decoration: none; font-weight: 500; color: var(--ink-soft); width: fit-content; }
+
+.retour:hover { color: var(--accent); }
+
+.recap {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px 24px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 5px solid var(--ink);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+}
+
+.recap span {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--muted);
+}
+
+.recap strong { font-size: 16px; }
+
+.formulaire {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.formulaire-ligne {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+}
+
+.champ { display: flex; flex-direction: column; gap: 6px; }
+
+.champ label { font-size: 14px; font-weight: 600; color: var(--ink); }
+
+.champ input,
+.champ select {
+    height: 48px;
+    padding: 0 14px;
+    font: 400 16px var(--font-body);
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.champ input:focus,
+.champ select:focus {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(11, 45, 91, .12);
+}
+
+.champ .help-text,
+.champ [id$="_help"] { font-size: 13px; color: var(--muted); }
+
+.champ ul { list-style: none; margin: 0; padding: 0; font-size: 13px; font-weight: 500; color: #9b2c2c; }
+
+.avertissement { margin: 0; font-size: 14px; color: var(--ink-soft); }
+
+.formulaire-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.message {
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 500;
+    border: 1px solid;
+}
+
+.message-erreur { background: #fbeaea; border-color: #efc1c1; color: #9b2c2c; }
+
+.confirme {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    background: var(--libre-fond);
+    border: 1px solid var(--libre-bord);
+    border-radius: var(--radius);
+    padding: 22px;
+    color: var(--libre);
+}
+
+.confirme h1 { color: var(--libre); font-size: 30px; margin-bottom: 4px; }
+
+.confirme p { margin: 0; }
+
+.confirme-icone {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--libre);
+    color: #fff;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1000px) {
+    .jours { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+    .jours { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .barre-semaine { justify-content: space-between; }
+    .choix-semaine { order: -1; flex-basis: 100%; }
+    .barre-raccourcis { order: 3; flex-basis: 100%; justify-content: center; }
+    .legende-compte { margin-left: 0; }
+}
+
+@media (max-width: 600px) {
+    .planning { padding: 40px 0 56px; }
+}
+
+@media (max-width: 440px) {
+    .jours { grid-template-columns: 1fr; }
+}
